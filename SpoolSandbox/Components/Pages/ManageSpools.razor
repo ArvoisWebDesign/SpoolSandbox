@@ -1,0 +1,51 @@
+﻿@page "/ManageSpools"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject SpoolSandbox.Services.ISpoolService SpoolService
+
+@using Lumeo
+@using SpoolSandbox.Data
+
+<h3>ManageSpools</h3>
+
+@if (spools == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <DataGrid TItem="Spool" Items="@spools" PageSize="5" ShowPagination="true">
+        <DataGridColumnDef TItem="Spool" Title="Id" Field="Id" Sortable="true" />
+        <DataGridColumnDef TItem="Spool" Title="Name" Field="Name" Sortable="true" />
+        <DataGridColumnDef TItem="Spool" Title="Reference" Field="Reference" Sortable="true" />
+    </DataGrid>
+}
+
+@code {
+    private List<Spool> spools = new List<Spool>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load the spools when the component is initialized
+        spools = await SpoolService.GetSpoolsAsync().ConfigureAwait(false);
+
+    }
+
+    private void OpenAddSpoolModal()
+    {
+        Navigation.NavigateTo("/add-spool");
+    }
+
+    private void NavigateToUpdate(int spoolId)
+    {
+        Navigation.NavigateTo($"/update/{spoolId}");
+    }
+
+    private async Task DeleteSpool(int spoolId)
+    {
+
+        await SpoolService.DeleteSpoolAsync(spoolId).ConfigureAwait(false);
+
+        spools = await SpoolService.GetSpoolsAsync().ConfigureAwait(false);
+    }
+}

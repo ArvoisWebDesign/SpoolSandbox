@@ -1,25 +1,56 @@
-﻿<!DOCTYPE html>
+﻿@inject ThemeService ThemeService
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <BasePath />
     <ResourcePreloader />
+
     @* <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" /> *@
+
     <link rel="stylesheet" href="@Assets["tailwind.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["SpoolSandbox.styles.css"]" />
+
+    <!-- Pre-compiled Tailwind utilities used by Lumeo components -->
+    @*Commented to be able to use my own tailwind.css classes alongside Lumeo*@
+    @* <link rel="stylesheet" href="_content/Lumeo/css/lumeo-utilities.css" /> *@
+
     <ImportMap />
+
     <link rel="icon" type="image/png" href="favicon.png" />
+
     <HeadOutlet />
 </head>
 
 <body>
     <Routes />
     <ReconnectModal />
+
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
+
+    <!-- Theme bootstrap (prevents flash of unstyled content) -->
+    <script src="_content/Lumeo/js/theme.js"></script>
+    <!-- Component interop (loaded on demand) -->
+    <script src="_content/Lumeo/js/components.js" type="module"></script>
 </body>
 
 </html>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ThemeService.InitializeAsync();
+            StateHasChanged();
+        }
+
+        await ThemeService.SetModeAsync(ThemeMode.Dark);
+    }
+}

@@ -1,1 +1,21 @@
 ﻿@import "tailwindcss";
+
+/* Let YOUR build see Lumeo's own class names. Tailwind cannot scan the NuGet DLL, so
+   without this line your build emits only the utilities YOUR markup uses and Lumeo's
+   components lose theirs. The file ships as a static asset; at build time it lives in
+   the NuGet cache: ~/.nuget/packages/lumeo/<version>/staticwebassets/css/lumeo-classes.txt */
+@source "../obj/lumeo-css/lumeo-classes.txt";
+
+/* Import Lumeo theme variables from the build-time staged NuGet asset */
+@import "../obj/lumeo-css/lumeo.css" layer(base);
+
+/* Dark mode variant */
+@variant dark (&:where(.dark, .dark *));
+
+/* Map Lumeo CSS variables to Tailwind theme */
+@theme {
+    --color-background: var(--color-background);
+    --color-foreground: var(--color-foreground);
+    --color-primary: var(--color-primary);
+    --color-primary-foreground: var(--color-primary-foreground);
+}
